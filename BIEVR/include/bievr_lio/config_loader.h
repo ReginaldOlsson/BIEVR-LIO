@@ -34,6 +34,9 @@ struct TopicConfig {
   std::string pointcloud_topic = "/points";
   std::string imu_topic = "/imu";
   std::string bag_path = "";
+  // Boreas Applanix is x-forward, y-right, z-down. Negate y and z so the
+  // estimator sees a ROS z-up IMU (otherwise gravity init rolls the body 180°).
+  bool imu_negate_yz = false;
 };
 
 struct Config {
@@ -141,6 +144,7 @@ inline void printConfigOverview(const Config& config) {
   os << "topics:\n";
   os << "  pointcloud:           " << tc.pointcloud_topic << "\n";
   os << "  imu:                  " << tc.imu_topic << "\n";
+  os << "  imu_negate_yz:        " << yn(tc.imu_negate_yz) << "\n";
   os << "max_num_threads:        "
      << (config.max_num_threads > 0 ? std::to_string(config.max_num_threads)
                                     : std::string("automatic"))
@@ -210,6 +214,7 @@ inline bool loadConfigFromYaml(const std::vector<std::string>& yaml_paths, Confi
   // --- topics ---
   tc.pointcloud_topic = yaml.get<std::string>("topics", "pointcloud", tc.pointcloud_topic);
   tc.imu_topic = yaml.get<std::string>("topics", "imu", tc.imu_topic);
+  tc.imu_negate_yz = yaml.get<bool>("imu", "negate_yz", tc.imu_negate_yz);
 
   // --- lidar ---
   hc.preprocess.min_range = yaml.get<double>("lidar", "min_range_m", 0.5);

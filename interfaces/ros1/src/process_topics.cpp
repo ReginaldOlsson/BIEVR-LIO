@@ -93,7 +93,7 @@ int main(int argc, char** argv) {
   ros::Subscriber imu_sub = nh.subscribe<sensor_msgs::Imu>(
       config.topic_config.imu_topic, 100000, [&](const sensor_msgs::Imu::ConstPtr& msg) {
         bievr::ImuMeasurement imu;
-        bievr::msgToImuMeasurement(*msg, imu);
+        bievr::msgToImuMeasurement(*msg, imu, config.topic_config.imu_negate_yz);
         synchronizer.addImu(imu);
       });
 

@@ -1,0 +1,22 @@
+topics:
+  pointcloud: "/boreas/pointcloud"
+  imu: "/boreas/imu"
+
+calibration: # T_IMU_LIDAR (LiDAR -> IMU) in the z-up frame. Lever arm is Boreas
+  # T_applanix_lidar with y and z flipped to match imu.negate_yz. Do not also
+  # paste the raw Applanix rotation; that matrix already contains the 180° roll.
+  translation: [0.06095906, 0.01287149, 0.31346964]
+  rotation: [1, 0, 0,
+             0, 1, 0,
+             0, 0, 1]
+
+lidar:
+  min_range_m: 1.0
+  max_range_m: 150
+
+map:
+  frame: "odom"
+
+imu:
+  frame: "base_link"
+  negate_yz: true # Applanix FRD (x fwd, y right, z down) -> ROS FLU

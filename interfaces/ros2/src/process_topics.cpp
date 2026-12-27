@@ -66,10 +66,10 @@ int main(int argc, char** argv) {
   }
   LOG(I, "Pointcloud topic type: " << pc_type);
 
-  // QoS must be compatible with the publisher. SensorDataQoS (best-effort)
-  // matches most LiDAR drivers (e.g. Ouster); some drivers (e.g. Livox) publish
-  // reliable — adjust here if you see no messages arriving.
-  const rclcpp::QoS sensor_qos = rclcpp::SensorDataQoS();
+  // Match rosbag2_player: RELIABLE, KEEP_LAST(10), VOLATILE. A best-effort
+  // SensorDataQoS subscription still connects, but does not match the bag.
+  const rclcpp::QoS sensor_qos =
+      rclcpp::QoS(rclcpp::KeepLast(10)).reliable().durability_volatile();
 
   auto pc_sub = node->create_generic_subscription(
       pc_topic, pc_type, sensor_qos,
@@ -102,7 +102,7 @@ int main(int argc, char** argv) {
   auto imu_sub = node->create_subscription<sensor_msgs::msg::Imu>(
       config.topic_config.imu_topic, sensor_qos, [&](const sensor_msgs::msg::Imu::SharedPtr msg) {
         bievr::ImuMeasurement imu;
-        if (!bievr::msgToImuMeasurement(*msg, imu)) {
+        if (!bievr::msgToImuMeasurement(*msg, imu, config.topic_config.imu_negate_yz)) {
           return;
         }
         synchronizer->addImu(imu);

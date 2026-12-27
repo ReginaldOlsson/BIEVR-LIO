@@ -1,5 +1,5 @@
 topics:
-  pointcloud: "/livox/lidar"
+  pointcloud: "/livox/points"
   imu: "/livox/imu"
 
 calibration: # T_IMU_LIDAR (LiDAR -> IMU)

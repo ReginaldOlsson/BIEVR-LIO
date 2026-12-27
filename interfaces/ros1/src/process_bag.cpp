@@ -78,7 +78,7 @@ int main(int argc, char** argv) {
     else if (msg.getDataType() == "sensor_msgs/Imu") {
       sensor_msgs::Imu::ConstPtr s = msg.instantiate<sensor_msgs::Imu>();
       bievr::ImuMeasurement imu;
-      bievr::msgToImuMeasurement(*s, imu);
+      bievr::msgToImuMeasurement(*s, imu, config.topic_config.imu_negate_yz);
       synchronizer.addImu(imu);
     }
   }

@@ -91,7 +91,7 @@ int main(int argc, char** argv) {
     else if (type == "sensor_msgs/msg/Imu") {
       auto msg = deserialize<sensor_msgs::msg::Imu>(serialized);
       bievr::ImuMeasurement imu;
-      bievr::msgToImuMeasurement(msg, imu);
+      bievr::msgToImuMeasurement(msg, imu, config.topic_config.imu_negate_yz);
       synchronizer->addImu(imu);
     }
   }

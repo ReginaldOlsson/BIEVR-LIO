@@ -395,16 +395,19 @@ bool msgToPoint(const PointMsgT& msg, Point& point) {
 }
 
 template <typename ImuMsgT>
-bool msgToImuMeasurement(const ImuMsgT& imu_msg, ImuMeasurement& imu) {
+bool msgToImuMeasurement(const ImuMsgT& imu_msg, ImuMeasurement& imu, bool negate_yz = false) {
   imu.stamp = conv_detail::stampToNs(imu_msg.header.stamp);
   if (imu.stamp == 0) {
     LOG(W, "Skipping imu message without valid timestamp.");
     return false;
   }
 
-  imu.acc << imu_msg.linear_acceleration.x, imu_msg.linear_acceleration.y,
-      imu_msg.linear_acceleration.z;
-  imu.gyro << imu_msg.angular_velocity.x, imu_msg.angular_velocity.y, imu_msg.angular_velocity.z;
+  const double y_sign = negate_yz ? -1.0 : 1.0;
+  const double z_sign = negate_yz ? -1.0 : 1.0;
+  imu.acc << imu_msg.linear_acceleration.x, y_sign * imu_msg.linear_acceleration.y,
+      z_sign * imu_msg.linear_acceleration.z;
+  imu.gyro << imu_msg.angular_velocity.x, y_sign * imu_msg.angular_velocity.y,
+      z_sign * imu_msg.angular_velocity.z;
 
   return true;
 }
